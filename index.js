@@ -9,21 +9,33 @@ const app = express();
 const port = process.env.PORT || 5000;
 const clientUrl = (process.env.CLIENT_URL || 'https://pizzahub-client-blush.vercel.app').replace(/\/+$/, '');
 
+const allowedOrigins = [
+  'http://localhost:3000',
+  'https://pizzahub-client-blush.vercel.app',
+  'https://pizzahub-client-git-main-hello-game.vercel.app',
+  clientUrl,
+].filter(Boolean);
+
 const toObjectId = (id) => {
   if (!id) return null;
   if (id instanceof ObjectId) return id;
   return ObjectId.isValid(id) ? new ObjectId(id) : null;
 };
 
-app.use(
-  cors({
-    origin: [
-      'http://localhost:3000',
-      'https://pizzahub-client-blush.vercel.app',
-    ],
-    credentials: true,
-  })
-);
+const corsOptions = {
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 // MongoDB Connection
 const client = new MongoClient(process.env.MONGODB_URI, {
