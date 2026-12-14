@@ -8,13 +8,15 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const app = express();
 const port = process.env.PORT || 5000;
 
-app.use(cors({
-  origin: [
-    'http://localhost:3000',
-    process.env.CLIENT_URL
-  ].filter(Boolean),
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:3000",
+      "https://pizzahub-client-blush.vercel.app",
+    ],
+    credentials: true,
+  })
+);
 
 // MongoDB Connection
 const client = new MongoClient(process.env.MONGODB_URI, {
